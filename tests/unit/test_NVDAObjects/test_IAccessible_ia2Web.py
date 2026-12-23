@@ -6,9 +6,9 @@
 """Unit tests for NVDAObjects.IAccessible.ia2Web."""
 
 from types import SimpleNamespace  # noqa: I001
-from typing import cast
+from typing import TYPE_CHECKING, cast
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, PropertyMock, patch
 
 from comtypes import COMError
 from comtypes.hresult import E_NOTIMPL
@@ -17,6 +17,9 @@ import controlTypes
 import IAccessibleHandler  # noqa: F401  # Break the NVDAObjects.IAccessible circular import.
 from NVDAObjects.IAccessible import IAccessible
 from NVDAObjects.IAccessible.ia2Web import Ia2Web, Math
+
+if TYPE_CHECKING:
+	from NVDAObjects import NVDAObject
 
 
 def _makeMath(attributes: dict[str, str], children: list[SimpleNamespace] | None = None) -> Math:
@@ -43,7 +46,7 @@ class _MockIa2Web(Ia2Web):
 		ia2Attributes: dict[str, str] | None = None,
 	):
 		self.role = role
-		self.parent = parent
+		self.parent = cast("NVDAObject | None", parent)
 		self.IA2Attributes = ia2Attributes or {}
 		self.linkType = None
 
@@ -73,10 +76,10 @@ class TestIa2WebStates(unittest.TestCase):
 			ia2Attributes={"tag": "span"},
 		)
 
-		with unittest.mock.patch.object(
+		with patch.object(
 			IAccessible,
 			"states",
-			new_callable=unittest.mock.PropertyMock,
+			new_callable=PropertyMock,
 		) as mockStates:
 			mockStates.return_value = {controlTypes.State.FOCUSABLE}
 			resultStates = spinObj._get_states()
@@ -101,10 +104,10 @@ class TestIa2WebStates(unittest.TestCase):
 			ia2Attributes={"tag": "span"},
 		)
 
-		with unittest.mock.patch.object(
+		with patch.object(
 			IAccessible,
 			"states",
-			new_callable=unittest.mock.PropertyMock,
+			new_callable=PropertyMock,
 		) as mockStates:
 			mockStates.return_value = {controlTypes.State.FOCUSABLE}
 			resultStates = spinObj._get_states()
@@ -123,10 +126,10 @@ class TestIa2WebStates(unittest.TestCase):
 			ia2Attributes={"tag": "div"},
 		)
 
-		with unittest.mock.patch.object(
+		with patch.object(
 			IAccessible,
 			"states",
-			new_callable=unittest.mock.PropertyMock,
+			new_callable=PropertyMock,
 		) as mockStates:
 			mockStates.return_value = {controlTypes.State.FOCUSABLE}
 			resultStates = spinObj._get_states()

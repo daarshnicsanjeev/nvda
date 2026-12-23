@@ -6,8 +6,7 @@
 
 """Support for UI Automation (UIA) controls."""
 
-from __future__ import annotations  # noqa: I001
-import typing
+import typing  # noqa: I001
 from typing import (  # noqa: UP035
 	List,  # noqa: F401
 	Optional,  # noqa: F401
@@ -390,7 +389,7 @@ class UIATextInfo(textInfos.TextInfo):
 		)
 		try:
 			textRange = textRange.QueryInterface(UIAHandler.IUIAutomationTextRange3)
-		except (COMError, AttributeError):
+		except COMError, AttributeError:
 			fetcher = UIATextRangeAttributeValueFetcher(textRange)
 		else:
 			# Precalculate all the IDs we could possibly need so that they can be fetched in one cross-process call where supported
@@ -2803,7 +2802,7 @@ class ComboBoxWithoutValuePattern(UIA):
 	def _get_value(self):
 		try:
 			return self.UIASelectionPattern.GetCurrentSelection().GetElement(0).CurrentName
-		except (COMError, AttributeError):
+		except COMError, AttributeError:
 			return None
 
 

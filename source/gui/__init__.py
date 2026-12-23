@@ -35,7 +35,7 @@ from .message import (
 	MessageDialog,
 	displayDialogAsModal,
 )
-from . import blockAction
+from . import _windowRestore, blockAction
 from .speechDict import (
 	DefaultDictionaryDialog,
 	VoiceDictionaryDialog,
@@ -105,7 +105,7 @@ ICON_PATH = os.path.join(NVDA_PATH, "images", "nvda.ico")
 DONATE_URL = f"{buildVersion.url}/donate/"
 
 ### Globals
-mainFrame: "MainFrame | None" = None
+mainFrame: MainFrame | None = None
 """Set by initialize. Should be used as the parent for "top level" dialogs.
 """
 
@@ -544,7 +544,7 @@ class MainFrame(wx.Frame):
 	)
 	def onCreatePortableCopyCommand(self, evt):
 		self.prePopup()
-		from . import installerGui
+		from . import _installerGui as installerGui
 
 		d = installerGui.PortableCreaterDialog(mainFrame)
 		d.Show()
@@ -555,7 +555,7 @@ class MainFrame(wx.Frame):
 		blockAction.Context.MODAL_DIALOG_OPEN,
 	)
 	def onInstallCommand(self, evt):
-		from . import installerGui
+		from . import _installerGui as installerGui
 
 		installerGui.showInstallGui()
 
@@ -932,6 +932,7 @@ def initialize():
 	import monkeyPatches
 
 	monkeyPatches.applyWxMonkeyPatches(mainFrame, winUser, wx)
+	_windowRestore.initialize()
 
 	# Set up GUI persistence
 	persistenceManager = wx.lib.agw.persist.PersistenceManager.Get()
@@ -942,6 +943,7 @@ def initialize():
 
 def terminate():
 	global mainFrame
+	_windowRestore.terminate()
 	wx.lib.agw.persist.PersistenceManager.Free()
 	mainFrame = None
 
